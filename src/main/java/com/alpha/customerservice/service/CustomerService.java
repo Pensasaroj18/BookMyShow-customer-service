@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -54,6 +55,8 @@ public class CustomerService {
 	 private TicketRepository ticketRepository;
 	 @Autowired
 	 private RefundRepository refundRepository;
+	 @Value("${theater.service.url}")
+	 private String theaterUrl;
 	 //create 
 	 public ResponseEntity<ResponseStructure<Customer>> createCustomer(CustomerDto customerDto) {
 		 
@@ -149,7 +152,7 @@ public class CustomerService {
 	 
 	 public Object findMovieByTitle(String title) {
 
-		    String url = "http://localhost:8080/findMovieByTitle?title="+title;
+		    String url = theaterUrl + "/findMovieByTitle?title="+title;
 
 		    Object obj = restTemplate.getForObject(url, Object.class);
 
@@ -159,7 +162,7 @@ public class CustomerService {
 	 //buy ticket from Theater Service
 	 public Object buyTickets(String movie, String language, Date date) {
 		
-		 String url = "http://localhost:8080/buyTicket?movie="+movie+"&language="+language+"&date="+date;
+		 String url = theaterUrl + "/buyTicket?movie="+movie+"&language="+language+"&date="+date;
 
 		    Object obj = restTemplate.getForObject(url, Object.class);
 
@@ -169,36 +172,36 @@ public class CustomerService {
 
 	 public Object findSeatsByShowId(int showId) {
 		
-		 String url="http://localhost:8080/selectSeat?showId="+showId;
+		 String url=theaterUrl + "/selectSeat?showId="+showId;
 		 Object object = restTemplate.getForObject(url, Object.class);
 		 
 		 return object;
 	 }
 	 
 	 public Object findAllMovies() {
-		    return restTemplate.getForObject("http://localhost:8080/admin/findAllMovies", Object.class);
+		    return restTemplate.getForObject(theaterUrl + "/admin/findAllMovies", Object.class);
 		}
 
 		public Object findAllTheaters(String city) {
 		    if (city == null || city.isBlank()) {
-		        return restTemplate.getForObject("http://localhost:8080/theater/findAllTheaters", Object.class);
+		        return restTemplate.getForObject(theaterUrl + "/theater/findAllTheaters", Object.class);
 		    }
 		    return restTemplate.getForObject(
-		            "http://localhost:8080/theater/findAllTheaters?city={city}", Object.class, city);
+		    		theaterUrl + "/theater/findAllTheaters?city={city}", Object.class, city);
 		}
 
 		public Object seatLayout(int showId) {
 		    return restTemplate.getForObject(
-		            "http://localhost:8080/theater/show/seatLayout?showId=" + showId, Object.class);
+		    		theaterUrl + "/theater/show/seatLayout?showId=" + showId, Object.class);
 		}
 
 		public Object seatStatus(int showId, String status) {
 		    if (status == null || status.isBlank()) {
 		        return restTemplate.getForObject(
-		                "http://localhost:8080/theater/show/seatStatus?showId=" + showId, Object.class);
+		        		theaterUrl + "/theater/show/seatStatus?showId=" + showId, Object.class);
 		    }
 		    return restTemplate.getForObject(
-		            "http://localhost:8080/theater/show/seatStatus?showId=" + showId + "&status={status}",
+		    		theaterUrl + "/theater/show/seatStatus?showId=" + showId + "&status={status}",
 		            Object.class, status);
 		}
 		
@@ -216,7 +219,7 @@ public class CustomerService {
 	     request.setShowId(bookSeatDto.getShowId());
 	     request.setSeatNos(bookSeatDto.getSeatNos());
 
-	     String url = "http://localhost:8080/theater/freezeSeats";
+	     String url = theaterUrl + "/theater/freezeSeats";
 
 	     try {
 	         ResponseEntity<ResponseStructure<ConfirmTicketDto>> response = restTemplate.exchange(
@@ -243,7 +246,7 @@ public class CustomerService {
 	             .orElseThrow(() -> new CustomerNotFoundException());
 
 	     // 2. theater service finds the DTO in Redis and books the seats
-	     String url = "http://localhost:8080/theater/confirmSeats?cust_id=" + custId;
+	     String url = theaterUrl + "/theater/confirmSeats?cust_id=" + custId;
 
 	     ConfirmTicketDto info;
 
@@ -298,7 +301,7 @@ public class CustomerService {
 
 	     customerRepository.findById(custId).orElseThrow(() -> new CustomerNotFoundException());
 
-	     String url = "http://localhost:8080/theater/releaseSeats?cust_id=" + custId;
+	     String url = theaterUrl + "/theater/releaseSeats?cust_id=" + custId;
 	     try {
 	         return restTemplate.exchange(
 	                 url,
@@ -389,7 +392,7 @@ public class CustomerService {
 	     request.setShowId(ticket.getShowId());
 	     request.setSeatNos(new ArrayList<>(ticket.getSeatNos()));
 
-	     String url = "http://localhost:8080/theater/cancelSeats";
+	     String url =theaterUrl +  "/theater/cancelSeats";
 
 	     try {
 	         restTemplate.exchange(
