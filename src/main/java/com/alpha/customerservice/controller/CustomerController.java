@@ -29,10 +29,7 @@ import com.alpha.customerservice.service.CustomerService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 
-@CrossOrigin(origins = {
-	    "http://127.0.0.1:3000",
-	    "http://localhost:3000"
-	})
+
 @RestController
 public class CustomerController {
 	@Autowired
